@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Minimal Typing</title>
+    <style>
+        body { 
+            margin: 0; background: #000; color: #fff; 
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace; 
+            display: flex; align-items: center; justify-content: center; 
+            height: 100vh; overflow: hidden;
+        }
+        #container { 
+            transition: all 0.6s cubic-bezier(0.2, 0, 0, 1); 
+            opacity: 1; transform: translateY(0);
+            width: 80%; 
+            display: flex; justify-content: center;
+        }
+        #text-display { 
+            font-size: 3rem; 
+            white-space: pre-wrap; 
+            word-break: break-word;
+            text-align: center;
+            display: inline-block;
+        }
+        .char { transition: color 0.3s ease; color: #444; }
+        .correct { color: #00ff88; text-shadow: 0 0 15px #00ff88; }
+        .incorrect { color: #ff3366; text-shadow: 0 0 15px #ff3366; }
+        #input-hidden { position: absolute; opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="container"><div id="text-display"></div></div>
+    <input type="text" id="input-hidden" autofocus autocomplete="off">
+
+    <script>
+        const phrases = [
+            "Keep it simple.", "Focus on the present.", "Less is more.", "Code with clarity.",
+            "Practice makes perfect.", "Believe in yourself.", "Stay hungry, stay foolish.",
+            "Time is money.", "Knowledge is power.", "Action speaks louder than words.",
+            "The only way to do great work is to love what you do.",
+            "Life is what happens when you are busy making other plans.",
+            "Be yourself; everyone else is already taken.",
+            "It does not matter how slowly you go as long as you do not stop.",
+            "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+            "Whatever you are, be a good one.", "Turn your wounds into wisdom.",
+            "Happiness is not something ready made. It comes from your own actions.",
+            "The future belongs to those who believe in the beauty of their dreams.",
+            "Everything you have ever wanted is on the other side of fear.",
+            "How are you doing today?", "It is a beautiful day to learn something new.",
+            "Could you please tell me the way to the station?", "I am looking forward to seeing you.",
+            "Do you have any plans for the weekend?", "Let us get started right away.",
+            "Nature does not hurry, yet everything is accomplished.",
+            "Simplicity is the ultimate sophistication.",
+            "The journey of a thousand miles begins with one step.",
+            "To be or not to be, that is the question.",
+            "Don't count the days, make the days count.",
+            "The best way to predict the future is to create it.",
+            "Every moment is a fresh beginning.",
+            "Dream big and dare to fail.",
+            "Whatever you do, do it well.",
+            "Change the world by being yourself."
+        ];
+
+        const display = document.getElementById('text-display');
+        const container = document.getElementById('container');
+        const input = document.getElementById('input-hidden');
+        
+        let target = "";
+        let lastIdx = -1;
+
+        function nextSentence() {
+            container.style.opacity = "0";
+            container.style.transform = "translateY(20px)";
+
+            setTimeout(() => {
+                let nextIdx;
+                do { nextIdx = Math.floor(Math.random() * phrases.length); } while (nextIdx === lastIdx);
+                lastIdx = nextIdx;
+                target = phrases[nextIdx];
+                
+                display.innerHTML = target.split('').map(c => `<span class="char">${c}</span>`).join('');
+                input.value = "";
+                
+                container.style.opacity = "1";
+                container.style.transform = "translateY(0)";
+            }, 600);
+        }
+
+        input.addEventListener('input', () => {
+            const val = input.value;
+            const spans = document.querySelectorAll('.char');
+            spans.forEach((span, i) => {
+                if (i < val.length) {
+                    span.className = `char ${val[i] === target[i] ? 'correct' : 'incorrect'}`;
+                } else {
+                    span.className = 'char';
+                }
+            });
+
+            if (val.length === target.length) {
+                setTimeout(nextSentence, 500);
+            }
+        });
+
+        document.body.addEventListener('click', () => input.focus());
+        nextSentence();
+    </script>
+</body>
+</html>
